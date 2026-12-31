@@ -55,7 +55,12 @@
     transition: transform 0.15s ease, box-shadow 0.15s ease;
     box-shadow: 0 8px 24px rgba(42, 171, 238, 0.25);
   }
-  .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(42, 171, 238, 0.4); }
+  .btn.secondary {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: none;
+  }
+  .btn:hover { transform: translateY(-2px); }
   .note { margin-top: 20px; font-size: 0.82rem; color: #8fa3b8; }
   .soon {
     margin-top: 22px;
@@ -73,19 +78,19 @@
       <svg viewBox="0 0 24 24"><path d="M21.9 4.6c.3-1.3-1-2.4-2.2-1.9L2.6 9.7c-1.3.5-1.2 2.4.1 2.8l4.5 1.4 1.7 5.2c.4 1.2 2 1.4 2.7.3l2.2-3.4 4.3 3.2c1 .8 2.5.2 2.7-1.1l1.1-13.5zM8.9 13.2l8.6-5.4-6.9 6.6-.4 3.1-1.3-4.3z"/></svg>
     </div>
     <h1 id="title">عضویت در تلگرام</h1>
-    <p id="subtitle">برای ورود به کانال، روی دکمهٔ زیر بزن.</p>
+    <p id="subtitle">برای ورود روی دکمهٔ زیر بزن.</p>
     <div class="links" id="links"></div>
     <p class="note" id="note"></p>
   </main>
 
 <script>
-  // لینک‌های تلگرام را اینجا بگذارید. برای چند کانال، چند شیء اضافه کنید.
   const TELEGRAM_LINKS = [
-    // { title: "کانال من", url: "https://t.me/example" }
+    { title: "عضویت در گروه", url: "https://t.me/+nK79Lxpp1z8xYjk0" },
+    { title: "پیام به @YASHATMC", url: "https://t.me/YASHATMC", secondary: true }
   ];
 
-  // ثانیهٔ انتقال خودکار وقتی فقط یک لینک هست (صفر یعنی بدون انتقال خودکار)
-  const AUTO_REDIRECT_SECONDS = 2;
+  // ثانیهٔ انتقال خودکار به لینک اول (صفر یعنی بدون انتقال خودکار)
+  const AUTO_REDIRECT_SECONDS = 3;
 
   const linksBox = document.getElementById("links");
   const note = document.getElementById("note");
@@ -95,33 +100,26 @@
   if (items.length === 0) {
     document.getElementById("subtitle").textContent = "این صفحه به‌زودی فعال می‌شود.";
     linksBox.innerHTML = '<div class="soon">لینک تلگرام هنوز تنظیم نشده است.</div>';
-  } else if (items.length === 1) {
-    const item = items[0];
-    if (item.title) {
-      linksBox.innerHTML = `<a class="btn" id="go" href="${item.url}" rel="noopener">${item.title}</a>`;
-    } else {
-      linksBox.innerHTML = `<a class="btn" id="go" href="${item.url}" rel="noopener">ورود به تلگرام</a>`;
-    }
+  } else {
+    linksBox.innerHTML = items.map((it, i) =>
+      `<a class="btn${it.secondary ? " secondary" : ""}" href="${it.url}" rel="noopener">${it.title || "ورود به تلگرام"}</a>`
+    ).join("");
     if (AUTO_REDIRECT_SECONDS > 0) {
       let left = AUTO_REDIRECT_SECONDS;
       const tick = () => {
-        note.textContent = `انتقال خودکار تا ${left} ثانیهٔ دیگر...`;
+        note.textContent = `انتقال خودکار به گروه تا ${left} ثانیهٔ دیگر...`;
       };
       tick();
       const timer = setInterval(() => {
         left -= 1;
         if (left <= 0) {
           clearInterval(timer);
-          window.location.replace(item.url);
+          window.location.replace(items[0].url);
         } else {
           tick();
         }
       }, 1000);
     }
-  } else {
-    linksBox.innerHTML = items.map(it =>
-      `<a class="btn" href="${it.url}" rel="noopener">${it.title || "ورود به تلگرام"}</a>`
-    ).join("");
   }
 </script>
 </body>
